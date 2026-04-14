@@ -4,9 +4,9 @@
 
 ## Repository
 
-- **URL**: `https://github.com/<your-username>/signal-lab` *(update before submission)*
+- **URL**: `https://github.com/szyrd/Signal-Lab`
 - **Branch**: `main`
-- **Time spent**: ~8 hours
+- **Time spent**: ~1 hour (AI-assisted with Cursor)
 
 ---
 
