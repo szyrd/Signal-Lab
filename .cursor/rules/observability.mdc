@@ -1,0 +1,60 @@
+---
+description: Observability guardrails — ensures every new scenario or feature propagates signals to all four pillars. Apply when adding scenarios, new API endpoints, or modifying ScenarioService.
+globs: ["backend/src/**/*.ts", "infra/**/*.yml", "infra/**/*.yaml", "infra/**/*.json"]
+alwaysApply: false
+---
+
+# Signal Lab — Observability Guardrails
+
+## The Four Pillars
+
+Every scenario execution MUST emit to all four pillars:
+
+| Pillar      | How                                       | Verified at            |
+|-------------|-------------------------------------------|------------------------|
+| Prometheus  | `MetricsService` counter/histogram inc    | `localhost:3001/metrics` |
+| Loki        | `LokiService.info/warn/error()`           | Grafana → Explore → Loki |
+| Sentry      | `Sentry.captureException()` (error scenarios only) | sentry.io dashboard |
+| PostgreSQL  | `prisma.scenarioRun.create()`             | Prisma Studio / `GET /api/scenarios` |
+
+## Adding a New Scenario
+
+Checklist — all items must be true before the PR is mergeable:
+
+- [ ] `ScenarioType` enum extended in `run-scenario.dto.ts`
+- [ ] `case` added to `executeScenario()` switch in `ScenarioService`
+- [ ] Prometheus `scenarioRunsTotal` pre-initialised in `MetricsService.onModuleInit()`
+- [ ] At least one `LokiService` call (start + finish)
+- [ ] Sentry capture for error scenarios (guard: `if (process.env.SENTRY_DSN)`)
+- [ ] `SCENARIOS` array updated in frontend `scenario-form.tsx`
+- [ ] `SCENARIO_COLORS` map updated in frontend `run-history.tsx`
+- [ ] Grafana dashboard updated if new label values are added
+
+## Metric Naming Rules
+
+```
+signal_lab_<domain>_<name>_<unit>[_total]
+```
+
+- Always include unit suffix: `_seconds`, `_bytes`, `_total`.
+- Counters end in `_total`.
+- Histograms do NOT end in `_total`.
+- Use `scenario_type` and `status` as primary label dimensions.
+
+## Loki Label Schema
+
+```json
+{
+  "app": "signal-lab",
+  "level": "info|warn|error|debug",
+  "scenario_type": "<type>"   // present when inside a scenario execution
+}
+```
+
+Do not add high-cardinality labels (e.g. `run_id`, `user_id`) as Loki stream labels — put them in the log line JSON instead.
+
+## Grafana Dashboard Rules
+
+- The provisioned dashboard is at `infra/grafana/dashboards/signal-lab.json`.
+- **Never** modify the `uid` field (`signal-lab-main`) — it breaks provisioned links.
+- New panels must use `datasource.uid: "prometheus"` or `"loki"` — never hardcode datasource names.

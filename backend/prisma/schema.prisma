@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ScenarioRun {
+  id           String   @id @default(cuid())
+  scenarioType String
+  status       String   // "success" | "error"
+  durationMs   Int
+  metadata     Json?
+  errorMessage String?
+  createdAt    DateTime @default(now())
+
+  @@index([scenarioType])
+  @@index([createdAt])
+  @@index([status])
+}

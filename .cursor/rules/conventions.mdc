@@ -1,0 +1,44 @@
+---
+description: Code style, naming, and structural conventions for Signal Lab. Apply whenever creating or editing TypeScript, React, or NestJS files.
+globs: ["**/*.ts", "**/*.tsx"]
+alwaysApply: true
+---
+
+# Signal Lab — Code Conventions
+
+## TypeScript
+
+- Prefer `interface` for object shapes passed across module boundaries; `type` for unions and computed types.
+- Use `unknown` instead of `any`. If `any` is unavoidable, add `// eslint-disable-next-line @typescript-eslint/no-explicit-any` and a comment explaining why.
+- All async functions must have explicit return types.
+- Use `const` by default; `let` only when reassignment is needed.
+
+## NestJS (backend)
+
+- **Module boundaries**: each domain has its own module (`scenario`, `metrics`, `loki`). Never import `PrismaService` across module boundaries — keep it in `ScenarioModule`.
+- **DTOs** live in `src/<domain>/dto/`. Always use `class-validator` decorators.
+- **Services** are where business logic lives. Controllers are thin adapters only.
+- **Never throw** raw errors from services — always throw `HttpException` subclasses or let `@Catch()` filters handle them.
+- **Logging**: always use `LokiService` (not `console.log`) for runtime logs. Use `Logger` from `@nestjs/common` only for startup/dev logs.
+
+## Next.js (frontend)
+
+- Pages live in `src/app/`. Components in `src/components/`. Shared utilities in `src/lib/`.
+- Use Server Components by default. Add `'use client'` only when client state/effects are needed.
+- API calls must go through `src/lib/api.ts`. Never call `fetch`/`axios` directly from components.
+- TanStack Query keys must be arrays: `['scenarios']`, `['scenario', id]`.
+
+## Naming
+
+| Concept            | Convention                      | Example                     |
+|--------------------|---------------------------------|-----------------------------|
+| NestJS service     | `<Domain>Service`               | `ScenarioService`           |
+| NestJS controller  | `<Domain>Controller`            | `ScenarioController`        |
+| React component    | PascalCase                      | `ScenarioForm`              |
+| API function       | camelCase verb + noun           | `runScenario`, `listScenarios` |
+| Prometheus metric  | `signal_lab_<domain>_<name>_<unit>` | `signal_lab_scenario_duration_seconds` |
+| Loki stream label  | lowercase snake_case            | `scenario_type`, `app`      |
+
+## File headers
+
+Do NOT add boilerplate file-header comments like `// Author:` or `// Created:`. Code is self-documenting via naming.

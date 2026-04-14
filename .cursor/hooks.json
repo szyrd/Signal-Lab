@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": ".cursor/hooks/prisma-reminder.sh",
+        "matcher": "Write"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": ".cursor/hooks/guard-destructive.sh",
+        "matcher": "prisma db push|compose down -v|DROP TABLE|DROP DATABASE",
+        "failClosed": false
+      }
+    ]
+  }
+}

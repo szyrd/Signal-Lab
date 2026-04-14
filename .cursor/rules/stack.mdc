@@ -1,0 +1,26 @@
+---
+description: Enforces the mandatory tech stack for Signal Lab. Apply whenever adding dependencies, creating services, or suggesting alternatives.
+globs: ["**/*.ts", "**/*.tsx", "package.json", "docker-compose.yml"]
+alwaysApply: true
+---
+
+# Signal Lab — Stack Constraints
+
+## Mandatory Stack
+
+| Layer       | Required                                      | Forbidden alternatives                     |
+|-------------|-----------------------------------------------|--------------------------------------------|
+| Frontend    | Next.js (App Router), shadcn/ui, Tailwind CSS, TanStack Query v5, React Hook Form | React Query v4, CSS Modules, MUI, Ant Design |
+| Backend     | NestJS                                        | Express raw, Fastify alone, Hono           |
+| ORM / DB    | Prisma + PostgreSQL                           | TypeORM, Drizzle, MongoDB, SQLite          |
+| Observability | Prometheus (prom-client), Grafana, Loki, Sentry | Datadog, New Relic, CloudWatch        |
+| Infra       | Docker Compose (single `docker compose up -d`) | Kubernetes, bare npm scripts only        |
+
+## Rules
+
+1. **Never replace** a required technology without a written justification comment explaining the trade-off.
+2. **All forms** must use `react-hook-form` + `zod` for validation. Never `useState` for form state.
+3. **All server-state fetching** in React must use TanStack Query (`useQuery` / `useMutation`). No `useEffect` + `fetch` patterns.
+4. **All shadcn components** must be imported from `@/components/ui/*`. Never install conflicting UI libraries.
+5. **Prometheus metrics** must follow naming convention: `signal_lab_<domain>_<metric>_<unit>` (e.g. `signal_lab_scenario_duration_seconds`).
+6. **Prisma migrations** must be committed — never use `prisma db push` in production code paths.

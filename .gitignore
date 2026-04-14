@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js build output
+frontend/.next/
+frontend/out/
+
+# NestJS build output
+backend/dist/
+
+# Environment files (keep .env.example)
+.env
+.env.local
+.env.*.local
+
+# Prisma generated client (regenerated on build)
+backend/node_modules/.prisma/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Docker volumes (local dev artifacts)
+postgres-data/
+grafana-data/
+loki-data/
+prometheus-data/
